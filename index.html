@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>11B Class Gallery</title>
+    <style>
+      :root {
+        --background: #faf9f6;
+        --surface: #ffffff;
+        --surface-soft: #f1efe9;
+        --text: #1f2421;
+        --muted: #73756f;
+        --border: #e8e3d8;
+        --shadow: 0 18px 45px rgba(31, 36, 33, 0.09);
+        --radius: 22px;
+        --max-width: 1440px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: var(--background);
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        font-family:
+          "Aptos",
+          "Avenir Next",
+          "Segoe UI",
+          sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(232, 222, 204, 0.65), transparent 34rem),
+          linear-gradient(180deg, #fffdf8 0%, var(--background) 42%, #f6f3ed 100%);
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
+
+      .page {
+        width: min(100% - 2rem, var(--max-width));
+        margin: 0 auto;
+        padding: 2rem 0 3rem;
+      }
+
+      .hero {
+        display: grid;
+        gap: 0.65rem;
+        padding: clamp(1.5rem, 5vw, 4.5rem) 0 clamp(1.25rem, 4vw, 3rem);
+        text-align: center;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2.35rem, 7vw, 5.8rem);
+        font-weight: 800;
+        letter-spacing: -0.075em;
+        line-height: 0.92;
+      }
+
+      .hero p {
+        max-width: 42rem;
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: clamp(1rem, 2vw, 1.2rem);
+        line-height: 1.6;
+      }
+
+      .status {
+        display: grid;
+        min-height: 14rem;
+        place-items: center;
+        padding: 2rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .status-card {
+        max-width: 33rem;
+        padding: 1.25rem 1.35rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .status-card strong {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--text);
+        font-size: 1.05rem;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+        gap: clamp(0.8rem, 2vw, 1.25rem);
+      }
+
+      .media-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 13rem;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--surface-soft);
+        box-shadow: 0 1px 0 rgba(31, 36, 33, 0.04);
+        isolation: isolate;
+      }
+
+      .media-button {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: inherit;
+        padding: 0;
+        border: 0;
+        color: inherit;
+        background: transparent;
+        cursor: zoom-in;
+        font: inherit;
+      }
+
+      .media-button:focus-visible,
+      .modal-close:focus-visible {
+        outline: 3px solid rgba(31, 36, 33, 0.7);
+        outline-offset: 4px;
+      }
+
+      .media-card img,
+      .media-card video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: inherit;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        background: var(--surface-soft);
+      }
+
+      .media-card video {
+        cursor: default;
+      }
+
+      .video-card {
+        background: #111;
+      }
+
+      .video-card::after {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.35rem 0.55rem;
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.55);
+        content: "Video";
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        pointer-events: none;
+      }
+
+      .is-hidden {
+        display: none !important;
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        padding: clamp(1rem, 4vw, 2rem);
+        background: rgba(18, 19, 17, 0.82);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease;
+      }
+
+      .lightbox[hidden] {
+        display: none;
+      }
+
+      .lightbox[aria-hidden="false"] {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .lightbox img {
+        display: block;
+        max-width: min(100%, 90rem);
+        max-height: min(86vh, 62rem);
+        border-radius: clamp(0.75rem, 2vw, 1.5rem);
+        background: #fff;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, 0.36);
+        object-fit: contain;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: clamp(0.9rem, 3vw, 1.5rem);
+        right: clamp(0.9rem, 3vw, 1.5rem);
+        display: grid;
+        width: 2.75rem;
+        height: 2.75rem;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+        cursor: pointer;
+        font-size: 1.5rem;
+        line-height: 1;
+        backdrop-filter: blur(14px);
+      }
+
+      @media (min-width: 700px) {
+        .page {
+          width: min(100% - 3rem, var(--max-width));
+        }
+
+        .gallery {
+          grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+        }
+
+        .media-card:nth-child(7n + 1) {
+          grid-row: span 2;
+        }
+
+        .media-card:nth-child(7n + 1) img,
+        .media-card:nth-child(7n + 1) video {
+          aspect-ratio: 1 / 1.42;
+        }
+      }
+
+      @media (min-width: 1100px) {
+        .gallery {
+          grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+        }
+
+        .media-card {
+          transition:
+            box-shadow 180ms ease,
+            transform 180ms ease;
+        }
+
+        .media-card img,
+        .media-card video {
+          transition: transform 220ms ease;
+        }
+
+        .media-card:hover {
+          box-shadow: var(--shadow);
+          transform: translateY(-3px);
+        }
+
+        .media-card:hover img,
+        .media-card:hover video {
+          transform: scale(1.035);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">11B Class Gallery</h1>
+        <p id="page-subtitle">Photos and videos</p>
+      </header>
+
+      <section id="status" class="status" aria-live="polite">
+        <div class="status-card">
+          <strong>Loading gallery...</strong>
+          <span>Please wait while the memories load.</span>
+        </div>
+      </section>
+
+      <section id="gallery" class="gallery" aria-label="Gallery media"></section>
+    </main>
+
+    <div
+      id="lightbox"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-label="Image preview"
+      hidden
+    >
+      <button class="modal-close" type="button" aria-label="Close image preview">&times;</button>
+      <img id="lightbox-image" src="" alt="">
+    </div>
+
+    <script>
+      "use strict";
+
+      // Configuration: change these values to reuse this gallery for another bucket.
+      const config = {
+        bucketName: "11b-class-photos-videos",
+        pageTitle: "11B Class Gallery",
+        pageSubtitle: "Photos and videos"
+      };
+
+      const supportedTypes = {
+        image: [".jpg", ".jpeg", ".png", ".webp", ".gif"],
+        video: [".mp4", ".webm", ".mov"]
+      };
+
+      const gallery = document.querySelector("#gallery");
+      const statusRegion = document.querySelector("#status");
+      const pageTitle = document.querySelector("#page-title");
+      const pageSubtitle = document.querySelector("#page-subtitle");
+      const lightbox = document.querySelector("#lightbox");
+      const lightboxImage = document.querySelector("#lightbox-image");
+      const lightboxClose = document.querySelector(".modal-close");
+
+      let lastFocusedElement = null;
+
+      const bucketBaseUrl = `https://storage.googleapis.com/${config.bucketName}`;
+
+      function setPageText() {
+        document.title = config.pageTitle;
+        pageTitle.textContent = config.pageTitle;
+        pageSubtitle.textContent = config.pageSubtitle;
+      }
+
+      function showStatus(title, message = "") {
+        statusRegion.classList.remove("is-hidden");
+        gallery.classList.add("is-hidden");
+        statusRegion.innerHTML = `
+          <div class="status-card">
+            <strong>${escapeHtml(title)}</strong>
+            ${message ? `<span>${escapeHtml(message)}</span>` : ""}
+          </div>
+        `;
+      }
+
+      function hideStatus() {
+        statusRegion.classList.add("is-hidden");
+        gallery.classList.remove("is-hidden");
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[character];
+        });
+      }
+
+      function encodePath(path) {
+        // Encode each path segment so spaces and special characters work in object names.
+        return path
+          .split("/")
+          .map((segment) => encodeURIComponent(segment))
+          .join("/");
+      }
+
+      function getExtension(path, isUrl = false) {
+        let cleanPath = String(path).trim();
+
+        if (isUrl) {
+          try {
+            cleanPath = new URL(cleanPath, window.location.href).pathname;
+          } catch {
+            cleanPath = cleanPath.split("?")[0].split("#")[0];
+          }
+        }
+
+        const dotIndex = cleanPath.lastIndexOf(".");
+        return dotIndex >= 0 ? cleanPath.slice(dotIndex).toLowerCase() : "";
+      }
+
+      function getMediaType(path, isUrl = false) {
+        const extension = getExtension(path, isUrl);
+
+        if (supportedTypes.image.includes(extension)) {
+          return "image";
+        }
+
+        if (supportedTypes.video.includes(extension)) {
+          return "video";
+        }
+
+        return null;
+      }
+
+      function fileNameFromUrl(url) {
+        try {
+          const parsedUrl = new URL(url, window.location.href);
+          const segments = parsedUrl.pathname.split("/").filter(Boolean);
+          return decodeURIComponent(segments[segments.length - 1] || "media");
+        } catch {
+          return "media";
+        }
+      }
+
+      function sortMedia(mediaItems) {
+        return [...mediaItems].sort((a, b) => {
+          return a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: "base"
+          });
+        });
+      }
+
+      function parseBucketXml(xmlText) {
+        const xmlDocument = new DOMParser().parseFromString(xmlText, "application/xml");
+        const parserError = xmlDocument.querySelector("parsererror");
+
+        if (parserError) {
+          throw new Error("Bucket listing was not valid XML");
+        }
+
+        // Namespace-tolerant parsing keeps this working with Google Cloud's XML shape.
+        const keys = [...xmlDocument.getElementsByTagName("Key")]
+          .map((node) => node.textContent.trim())
+          .filter(Boolean);
+        const isTruncated = [...xmlDocument.getElementsByTagName("IsTruncated")]
+          .some((node) => node.textContent.trim().toLowerCase() === "true");
+        const nextMarker = xmlDocument.getElementsByTagName("NextMarker")[0]?.textContent.trim() || "";
+
+        return { keys, isTruncated, nextMarker };
+      }
+
+      async function fetchBucketPage(marker = "") {
+        const pageUrl = marker ? `${bucketBaseUrl}?marker=${encodeURIComponent(marker)}` : bucketBaseUrl;
+        const response = await fetch(pageUrl);
+
+        if (!response.ok) {
+          throw new Error(`Bucket listing returned ${response.status}`);
+        }
+
+        return parseBucketXml(await response.text());
+      }
+
+      async function fetchBucketListing() {
+        const keys = [];
+        let marker = "";
+        let pageCount = 0;
+        let isTruncated = true;
+
+        // The first request intentionally uses the exact public bucket listing URL.
+        while (isTruncated && pageCount < 100) {
+          const page = await fetchBucketPage(marker);
+
+          keys.push(...page.keys);
+          pageCount += 1;
+          isTruncated = page.isTruncated;
+
+          if (!isTruncated || !page.keys.length) {
+            break;
+          }
+
+          marker = page.nextMarker || page.keys[page.keys.length - 1];
+        }
+
+        return keys
+          .map((key) => {
+            const type = getMediaType(key);
+
+            if (!type) {
+              return null;
+            }
+
+            return {
+              type,
+              name: key.split("/").pop() || key,
+              url: `${bucketBaseUrl}/${encodePath(key)}`
+            };
+          })
+          .filter(Boolean);
+      }
+
+      async function fetchManifest() {
+        const response = await fetch("images.json", { cache: "no-store" });
+
+        if (!response.ok) {
+          throw new Error(`Manifest returned ${response.status}`);
+        }
+
+        const manifestItems = await response.json();
+
+        if (!Array.isArray(manifestItems)) {
+          throw new Error("Manifest must be an array");
+        }
+
+        return manifestItems
+          .map((item) => {
+            const url = typeof item.url === "string" ? item.url.trim() : "";
+            const detectedType = getMediaType(url, true);
+
+            if (!url || !detectedType) {
+              return null;
+            }
+
+            return {
+              type: detectedType,
+              url,
+              name: item.name || fileNameFromUrl(url)
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function createMediaCard(item) {
+        const card = document.createElement("article");
+        card.className = `media-card ${item.type === "video" ? "video-card" : ""}`;
+
+        if (item.type === "image") {
+          const button = document.createElement("button");
+          const image = document.createElement("img");
+
+          button.className = "media-button";
+          button.type = "button";
+          button.setAttribute("aria-label", `Open ${item.name}`);
+          button.addEventListener("click", () => openLightbox(item));
+
+          image.src = item.url;
+          image.alt = item.name;
+          image.loading = "lazy";
+          image.decoding = "async";
+
+          button.append(image);
+          card.append(button);
+          return card;
+        }
+
+        const video = document.createElement("video");
+        video.src = item.url;
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.setAttribute("aria-label", item.name);
+
+        card.append(video);
+        return card;
+      }
+
+      function renderGallery(mediaItems) {
+        const sortedItems = sortMedia(mediaItems);
+        const fragment = document.createDocumentFragment();
+
+        gallery.innerHTML = "";
+
+        sortedItems.forEach((item) => {
+          fragment.append(createMediaCard(item));
+        });
+
+        gallery.append(fragment);
+        hideStatus();
+      }
+
+      function openLightbox(item) {
+        lastFocusedElement = document.activeElement;
+        lightboxImage.src = item.url;
+        lightboxImage.alt = item.name;
+        lightbox.hidden = false;
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        lightboxClose.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.setAttribute("aria-hidden", "true");
+        lightboxImage.removeAttribute("src");
+        lightboxImage.alt = "";
+        lightbox.hidden = true;
+        document.body.classList.remove("modal-open");
+
+        if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+          lastFocusedElement.focus();
+        }
+      }
+
+      function handleLightboxClick(event) {
+        if (event.target === lightbox || event.target === lightboxClose) {
+          closeLightbox();
+        }
+      }
+
+      function handleKeyDown(event) {
+        const isLightboxOpen = lightbox.getAttribute("aria-hidden") === "false";
+
+        if (event.key === "Escape" && isLightboxOpen) {
+          closeLightbox();
+        }
+
+        if (event.key === "Tab" && isLightboxOpen) {
+          event.preventDefault();
+          lightboxClose.focus();
+        }
+      }
+
+      async function loadGallery() {
+        showStatus("Loading gallery...", "Please wait while the memories load.");
+
+        try {
+          const bucketItems = await fetchBucketListing();
+
+          if (bucketItems.length) {
+            renderGallery(bucketItems);
+          } else {
+            showStatus("No media found", "Check back soon for photos and videos.");
+          }
+
+          return;
+        } catch (bucketError) {
+          console.info("Bucket listing unavailable, trying images.json.", bucketError);
+        }
+
+        try {
+          const manifestItems = await fetchManifest();
+
+          if (manifestItems.length) {
+            renderGallery(manifestItems);
+            return;
+          }
+
+          showStatus("No media found", "Check back soon for photos and videos.");
+        } catch (manifestError) {
+          console.error("Gallery failed to load.", manifestError);
+          showStatus(
+            "We couldn't load the gallery",
+            "Please try again soon, or refresh the page in a moment."
+          );
+        }
+      }
+
+      lightbox.addEventListener("click", handleLightboxClick);
+      document.addEventListener("keydown", handleKeyDown);
+
+      setPageText();
+      loadGallery();
+    </script>
+  </body>
+</html>

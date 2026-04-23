@@ -1,0 +1,14 @@
+[
+  {
+    "type": "image",
+    "url": "https://storage.googleapis.com/11b-class-photos-videos/dashboard.png"
+  },
+  {
+    "type": "image",
+    "url": "https://storage.googleapis.com/11b-class-photos-videos/photo2.jpg"
+  },
+  {
+    "type": "video",
+    "url": "https://storage.googleapis.com/11b-class-photos-videos/video1.mp4"
+  }
+]
